@@ -1,0 +1,1095 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Aplicaciones Ofimáticas · Tema 7</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,600;0,9..144,700;1,9..144,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    /* ─── Variables ─────────────────────────────────── */
+    :root {
+      --cream:       #FDF8F0;
+      --paper:       #F5ECE0;
+      --terra:       #C94B28;
+      --terra-mid:   #E06038;
+      --terra-light: #FAE8E0;
+      --navy:        #1C2340;
+      --navy-mid:    #2E3A5C;
+      --amber:       #E8960F;
+      --amber-light: #FEF3D0;
+      --sage:        #2A7A62;
+      --sage-light:  #E0F4EE;
+      --warn:        #D4880A;
+      --warn-light:  #FFF4DC;
+      --text:        #241812;
+      --text-mid:    #5C4B40;
+      --border:      #E2D6C8;
+      --shadow:      rgba(36, 24, 18, 0.10);
+      --radius:      14px;
+      --ff-display:  'Fraunces', Georgia, serif;
+      --ff-body:     'Plus Jakarta Sans', system-ui, sans-serif;
+    }
+
+    /* ─── Reset & Base ──────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: var(--ff-body);
+      background: var(--cream);
+      color: var(--text);
+      line-height: 1.65;
+      font-size: 16px;
+      min-height: 100vh;
+    }
+
+    /* ─── Header ────────────────────────────────────── */
+    .site-header {
+      background: var(--navy);
+      color: #fff;
+      padding: 3rem 2rem 2rem;
+      position: relative;
+      overflow: hidden;
+    }
+    .site-header::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 60% 80% at 110% -10%, rgba(201,75,40,0.45) 0%, transparent 60%),
+        radial-gradient(ellipse 40% 60% at -10% 120%, rgba(232,150,15,0.25) 0%, transparent 55%);
+      pointer-events: none;
+    }
+    /* decorative film-strip holes */
+    .filmstrip {
+      position: absolute;
+      right: 0; top: 0; bottom: 0;
+      width: 60px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-around;
+      padding: 1rem 0;
+      opacity: 0.12;
+    }
+    .filmstrip-hole {
+      width: 28px;
+      height: 20px;
+      border-radius: 4px;
+      background: #fff;
+    }
+    .header-inner { position: relative; max-width: 860px; margin: 0 auto; }
+    .header-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255,255,255,0.12);
+      border: 1px solid rgba(255,255,255,0.20);
+      color: rgba(255,255,255,0.80);
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.10em;
+      text-transform: uppercase;
+      padding: 4px 12px;
+      border-radius: 100px;
+      margin-bottom: 1rem;
+    }
+    .header-tag::before {
+      content: '';
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: var(--terra-mid);
+      display: inline-block;
+    }
+    h1.site-title {
+      font-family: var(--ff-display);
+      font-size: clamp(2rem, 5vw, 3.2rem);
+      font-weight: 700;
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+      color: #fff;
+      margin-bottom: 0.5rem;
+    }
+    h1.site-title em {
+      font-style: italic;
+      color: var(--terra-mid);
+    }
+    .header-sub {
+      font-size: 0.95rem;
+      color: rgba(255,255,255,0.60);
+      font-weight: 400;
+      max-width: 520px;
+    }
+
+    /* ─── Tab Navigation ────────────────────────────── */
+    .tab-nav {
+      background: var(--navy-mid);
+      border-bottom: 1px solid rgba(255,255,255,0.07);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .tab-nav-inner {
+      max-width: 860px;
+      margin: 0 auto;
+      display: flex;
+      padding: 0 1rem;
+    }
+    .tab-btn {
+      font-family: var(--ff-body);
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: rgba(255,255,255,0.50);
+      background: none;
+      border: none;
+      padding: 1rem 1.4rem;
+      cursor: pointer;
+      position: relative;
+      letter-spacing: 0.01em;
+      transition: color 0.2s;
+      white-space: nowrap;
+    }
+    .tab-btn::after {
+      content: '';
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      height: 2px;
+      background: var(--terra-mid);
+      border-radius: 2px 2px 0 0;
+      transform: scaleX(0);
+      transition: transform 0.25s cubic-bezier(0.4,0,0.2,1);
+    }
+    .tab-btn.active {
+      color: #fff;
+    }
+    .tab-btn.active::after {
+      transform: scaleX(1);
+    }
+    .tab-btn:hover:not(.active) { color: rgba(255,255,255,0.75); }
+
+    /* ─── Main Content ──────────────────────────────── */
+    .main {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 2.5rem 1.5rem 5rem;
+    }
+    .tab-panel { display: none; animation: fadeIn 0.3s ease; }
+    .tab-panel.active { display: block; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ─── Section Titles ────────────────────────────── */
+    .section-title {
+      font-family: var(--ff-display);
+      font-size: 1.65rem;
+      font-weight: 700;
+      color: var(--navy);
+      letter-spacing: -0.02em;
+      margin-bottom: 1rem;
+      margin-top: 2.8rem;
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+    .section-title:first-child { margin-top: 0; }
+    .section-title .icon {
+      width: 34px; height: 34px;
+      border-radius: 8px;
+      background: var(--terra-light);
+      color: var(--terra);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1rem;
+      flex-shrink: 0;
+    }
+    .section-sub {
+      color: var(--text-mid);
+      font-size: 0.95rem;
+      margin-top: -0.5rem;
+      margin-bottom: 1.5rem;
+      max-width: 600px;
+    }
+
+    /* ─── Descripción card ──────────────────────────── */
+    .desc-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--terra);
+      border-radius: var(--radius);
+      padding: 1.4rem 1.6rem;
+      box-shadow: 0 2px 12px var(--shadow);
+      margin-bottom: 2rem;
+      font-size: 0.97rem;
+      color: var(--text);
+    }
+    .desc-card p + p { margin-top: 0.8rem; }
+    .desc-card strong { color: var(--terra); }
+
+    /* ─── Checklist grid ────────────────────────────── */
+    .checklist-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 0.9rem;
+      margin-bottom: 2rem;
+    }
+    .check-item {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1rem 1.1rem 1rem 1rem;
+      display: flex;
+      align-items: flex-start;
+      gap: 0.75rem;
+      box-shadow: 0 1px 6px var(--shadow);
+      transition: box-shadow 0.2s, transform 0.2s;
+    }
+    .check-item:hover {
+      box-shadow: 0 4px 16px var(--shadow);
+      transform: translateY(-1px);
+    }
+    .check-box {
+      width: 22px; height: 22px;
+      border-radius: 6px;
+      background: var(--terra-light);
+      border: 1.5px solid var(--terra);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+    .check-box svg { width: 12px; height: 12px; stroke: var(--terra); stroke-width: 2.5; fill: none; }
+    .check-text { font-size: 0.90rem; color: var(--text); line-height: 1.45; }
+    .check-text strong { display: block; font-weight: 600; color: var(--navy); font-size: 0.93rem; margin-bottom: 1px; }
+
+    /* ─── Topics pill list ──────────────────────────── */
+    .topics-note {
+      background: var(--amber-light);
+      border: 1px solid #f0d88a;
+      border-radius: 10px;
+      padding: 1rem 1.2rem;
+      margin: 0.3rem 0 1.5rem;
+      font-size: 0.88rem;
+      color: #7a5800;
+    }
+    .topics-note strong { display: block; margin-bottom: 0.5rem; font-size: 0.9rem; }
+    .pill-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      margin-top: 0.5rem;
+    }
+    .pill {
+      background: rgba(255,255,255,0.7);
+      border: 1px solid #e2c85a;
+      color: #6a4a00;
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: 100px;
+    }
+
+    /* ─── Rubric table ──────────────────────────────── */
+    .rubric-wrap {
+      overflow-x: auto;
+      border-radius: var(--radius);
+      box-shadow: 0 2px 14px var(--shadow);
+      margin-bottom: 2rem;
+    }
+    table.rubric {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.84rem;
+      background: #fff;
+    }
+    .rubric thead th {
+      padding: 0.85rem 1rem;
+      text-align: left;
+      font-weight: 700;
+      font-size: 0.80rem;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      border-bottom: 2px solid var(--border);
+    }
+    .rubric thead th:first-child { background: var(--navy); color: #fff; min-width: 160px; }
+    .rubric thead th:nth-child(2) { background: #fde8e8; color: #922; }
+    .rubric thead th:nth-child(3) { background: #fdf5d0; color: #6a4e00; }
+    .rubric thead th:nth-child(4) { background: #ddeeff; color: #1a3d6b; }
+    .rubric thead th:nth-child(5) { background: #dcf5e8; color: #1a5e3a; }
+
+    .rubric tbody tr { border-bottom: 1px solid var(--border); }
+    .rubric tbody tr:last-child { border-bottom: none; }
+    .rubric tbody tr:hover td { background: var(--cream); }
+    .rubric tbody td {
+      padding: 0.9rem 1rem;
+      vertical-align: top;
+      color: var(--text-mid);
+      line-height: 1.45;
+    }
+    .rubric tbody td:first-child {
+      font-weight: 700;
+      color: var(--navy);
+      font-size: 0.87rem;
+      background: rgba(28,35,64,0.03);
+    }
+    .rubric .grade-tag {
+      display: inline-block;
+      font-size: 0.70rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 4px;
+      margin-bottom: 4px;
+    }
+    .grade-ins { background: #fde8e8; color: #922; }
+    .grade-suf { background: #fdf5d0; color: #6a4e00; }
+    .grade-bien { background: #ddeeff; color: #1a3d6b; }
+    .grade-sob { background: #dcf5e8; color: #1a5e3a; }
+
+    /* ─── Entrega card ──────────────────────────────── */
+    .entrega-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 0.8rem;
+      margin-bottom: 0.5rem;
+    }
+    .entrega-item {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1rem;
+      box-shadow: 0 1px 5px var(--shadow);
+    }
+    .entrega-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-mid);
+      margin-bottom: 0.3rem;
+    }
+    .entrega-value {
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--navy);
+    }
+    .entrega-value code {
+      font-size: 0.83rem;
+      background: var(--paper);
+      padding: 2px 6px;
+      border-radius: 5px;
+      color: var(--terra);
+      font-family: 'Courier New', monospace;
+    }
+
+    /* ═══════════════════════════════════════════════════
+       TAB 2 — CONSEJOS
+    ═══════════════════════════════════════════════════ */
+
+    /* ─── Tip card group ────────────────────────────── */
+    .tip-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.7rem;
+      margin-bottom: 2rem;
+    }
+    .tip-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1rem 1.2rem;
+      display: flex;
+      gap: 0.9rem;
+      align-items: flex-start;
+      box-shadow: 0 1px 5px var(--shadow);
+    }
+    .tip-icon {
+      width: 30px; height: 30px;
+      border-radius: 8px;
+      background: var(--sage-light);
+      color: var(--sage);
+      font-size: 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+    .tip-card-body { flex: 1; }
+    .tip-card-title { font-weight: 700; font-size: 0.93rem; color: var(--navy); margin-bottom: 2px; }
+    .tip-card-desc { font-size: 0.87rem; color: var(--text-mid); line-height: 1.5; }
+
+    /* ─── Rule 10-20-30 ─────────────────────────────── */
+    .rule-banner {
+      background: var(--navy);
+      color: #fff;
+      border-radius: var(--radius);
+      padding: 1.6rem 1.8rem;
+      margin-bottom: 2rem;
+      display: flex;
+      gap: 1.5rem;
+      align-items: center;
+      flex-wrap: wrap;
+      box-shadow: 0 4px 20px rgba(28,35,64,0.25);
+      position: relative;
+      overflow: hidden;
+    }
+    .rule-banner::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse 50% 100% at 110% 50%, rgba(201,75,40,0.35) 0%, transparent 60%);
+    }
+    .rule-numbers {
+      display: flex;
+      gap: 1rem;
+      position: relative;
+    }
+    .rule-num {
+      text-align: center;
+    }
+    .rule-num-value {
+      font-family: var(--ff-display);
+      font-size: 2.6rem;
+      font-weight: 700;
+      color: var(--terra-mid);
+      line-height: 1;
+    }
+    .rule-num-label {
+      font-size: 0.72rem;
+      color: rgba(255,255,255,0.60);
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      font-weight: 600;
+    }
+    .rule-sep {
+      color: rgba(255,255,255,0.20);
+      font-size: 2rem;
+      font-weight: 300;
+      align-self: center;
+    }
+    .rule-desc {
+      flex: 1;
+      min-width: 200px;
+      position: relative;
+    }
+    .rule-desc strong {
+      display: block;
+      font-size: 1.05rem;
+      margin-bottom: 0.3rem;
+      color: #fff;
+    }
+    .rule-desc p { font-size: 0.86rem; color: rgba(255,255,255,0.65); line-height: 1.5; }
+
+    /* ─── Keyboard shortcuts ────────────────────────── */
+    .shortcuts-section { margin-bottom: 2rem; }
+    .shortcut-group-title {
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.10em;
+      color: var(--text-mid);
+      margin: 1.2rem 0 0.6rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .shortcut-group-title::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+    .shortcut-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 0.55rem;
+    }
+    .shortcut-row {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.6rem 0.9rem;
+      font-size: 0.84rem;
+    }
+    .shortcut-keys {
+      display: flex;
+      align-items: center;
+      gap: 3px;
+      flex-shrink: 0;
+    }
+    kbd {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--ff-body);
+      font-size: 0.72rem;
+      font-weight: 700;
+      background: #f0ece8;
+      border: 1px solid #c8beb5;
+      border-bottom: 2px solid #a89890;
+      color: var(--text);
+      border-radius: 5px;
+      padding: 2px 7px;
+      min-width: 26px;
+      white-space: nowrap;
+      box-shadow: 0 1px 0 #a89890;
+      line-height: 1.5;
+    }
+    kbd.wide { min-width: 46px; }
+    .key-sep { color: var(--text-mid); font-size: 0.75rem; }
+    .shortcut-desc { color: var(--text-mid); font-size: 0.83rem; flex: 1; }
+
+    /* ─── Warning cards ─────────────────────────────── */
+    .warning-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 0.8rem;
+      margin-bottom: 2rem;
+    }
+    .warning-card {
+      background: var(--warn-light);
+      border: 1px solid #f0d58a;
+      border-left: 3px solid var(--warn);
+      border-radius: 10px;
+      padding: 0.9rem 1rem;
+      display: flex;
+      gap: 0.6rem;
+      align-items: flex-start;
+    }
+    .warning-icon { font-size: 1.1rem; flex-shrink: 0; margin-top: 1px; }
+    .warning-text { font-size: 0.86rem; color: #5a3d00; line-height: 1.5; }
+    .warning-text strong { display: block; color: #7a5000; font-weight: 700; margin-bottom: 2px; }
+
+    /* ─── Productivity tips ─────────────────────────── */
+    .prod-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 0.75rem;
+      margin-bottom: 2rem;
+    }
+    .prod-card {
+      background: var(--sage-light);
+      border: 1px solid #9dd5c0;
+      border-radius: 10px;
+      padding: 0.9rem 1.1rem;
+      display: flex;
+      gap: 0.7rem;
+      align-items: flex-start;
+    }
+    .prod-num {
+      width: 22px; height: 22px;
+      border-radius: 50%;
+      background: var(--sage);
+      color: #fff;
+      font-size: 0.72rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+    .prod-text { font-size: 0.87rem; color: #1a4a3a; line-height: 1.5; }
+    .prod-text strong { display: block; font-weight: 700; color: #0f3028; font-size: 0.90rem; margin-bottom: 1px; }
+
+    /* ─── Divider ───────────────────────────────────── */
+    hr.divider {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 2.5rem 0;
+    }
+
+    /* ─── Print ─────────────────────────────────────── */
+    @media print {
+      .tab-nav, .site-header { display: none; }
+      .tab-panel { display: block !important; }
+      .tab-panel + .tab-panel { margin-top: 3rem; border-top: 2px solid #ccc; padding-top: 2rem; }
+      body { background: #fff; }
+      .site-header { display: block; background: none; color: #000; padding: 0 0 1rem; }
+      .rubric-wrap, .check-item, .tip-card { box-shadow: none; }
+      @page { margin: 2cm; }
+    }
+
+    /* ─── Responsive ────────────────────────────────── */
+    @media (max-width: 600px) {
+      .main { padding: 1.5rem 1rem 4rem; }
+      .checklist-grid, .shortcut-grid, .warning-grid, .prod-grid, .entrega-grid { grid-template-columns: 1fr; }
+      .rule-banner { flex-direction: column; gap: 1rem; }
+      .site-header { padding: 2rem 1.2rem 1.5rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ── Header ──────────────────────────────────────── -->
+  <header class="site-header">
+    <div class="filmstrip" aria-hidden="true">
+      <div class="filmstrip-hole"></div><div class="filmstrip-hole"></div>
+      <div class="filmstrip-hole"></div><div class="filmstrip-hole"></div>
+      <div class="filmstrip-hole"></div><div class="filmstrip-hole"></div>
+      <div class="filmstrip-hole"></div><div class="filmstrip-hole"></div>
+    </div>
+    <div class="header-inner">
+      <div class="header-tag">Aplicaciones Ofimáticas · Tema 7</div>
+      <h1 class="site-title">Edición de vídeo<br>en <em>PowerPoint</em></h1>
+      <p class="header-sub">Unidad 5 &amp; 6 · Un solo trabajo, dos objetivos: demostrar que sabes editar vídeo <em>y</em> hacer una buena presentación.</p>
+    </div>
+  </header>
+
+  <!-- ── Tabs ────────────────────────────────────────── -->
+  <nav class="tab-nav" role="tablist">
+    <div class="tab-nav-inner">
+      <button class="tab-btn active" role="tab" aria-selected="true"  data-tab="trabajo"   aria-controls="panel-trabajo">📋 El Trabajo</button>
+      <button class="tab-btn"        role="tab" aria-selected="false" data-tab="consejos"  aria-controls="panel-consejos">💡 Consejos PowerPoint</button>
+    </div>
+  </nav>
+
+  <!-- ── Main ────────────────────────────────────────── -->
+  <main class="main">
+
+    <!-- ════════════════════════════════════════════════
+         TAB 1 — EL TRABAJO
+    ════════════════════════════════════════════════ -->
+    <section class="tab-panel active" id="panel-trabajo" role="tabpanel">
+
+      <!-- Descripción -->
+      <h2 class="section-title">
+        <span class="icon">📌</span> Descripción de la tarea
+      </h2>
+      <div class="desc-card">
+        <p>Crea una <strong>presentación en PowerPoint</strong> que explique los conceptos fundamentales de la edición de vídeo. El tema de las diapositivas es el vídeo, pero la presentación <em>en sí misma</em> también se evalúa: su diseño, animaciones, transiciones y recursos multimedia.</p>
+        <p>Así, con un solo trabajo, demuestras los conocimientos de las dos unidades del Tema 7: qué sabes sobre edición de vídeo y qué sabes hacer con PowerPoint.</p>
+      </div>
+
+      <!-- Requisitos mínimos -->
+      <h2 class="section-title">
+        <span class="icon">✅</span> Requisitos mínimos
+      </h2>
+      <p class="section-sub">Todos estos puntos deben estar presentes para que el trabajo sea evaluable.</p>
+
+      <div class="checklist-grid">
+        <div class="check-item">
+          <div class="check-box"><svg viewBox="0 0 14 14"><polyline points="2,7 5.5,11 12,3"/></svg></div>
+          <div class="check-text"><strong>Mínimo 10 diapositivas</strong>Sin contar portada ni diapositiva de despedida.</div>
+        </div>
+        <div class="check-item">
+          <div class="check-box"><svg viewBox="0 0 14 14"><polyline points="2,7 5.5,11 12,3"/></svg></div>
+          <div class="check-text"><strong>Portada completa</strong>Título, tu nombre y apellidos, y el curso.</div>
+        </div>
+        <div class="check-item">
+          <div class="check-box"><svg viewBox="0 0 14 14"><polyline points="2,7 5.5,11 12,3"/></svg></div>
+          <div class="check-text"><strong>Índice / tabla de contenidos</strong>Lista los apartados que vienen a continuación.</div>
+        </div>
+        <div class="check-item">
+          <div class="check-box"><svg viewBox="0 0 14 14"><polyline points="2,7 5.5,11 12,3"/></svg></div>
+          <div class="check-text"><strong>Al menos 3 temas de vídeo</strong>Escoge de la lista de contenidos de abajo.</div>
+        </div>
+        <div class="check-item">
+          <div class="check-box"><svg viewBox="0 0 14 14"><polyline points="2,7 5.5,11 12,3"/></svg></div>
+          <div class="check-text"><strong>Imágenes en cada diapositiva</strong>Capturas de pantalla, iconos o fotografías relevantes. Nada de texto solo.</div>
+        </div>
+        <div class="check-item">
+          <div class="check-box"><svg viewBox="0 0 14 14"><polyline points="2,7 5.5,11 12,3"/></svg></div>
+          <div class="check-text"><strong>Mínimo 3 animaciones de elementos</strong>Entradas, salidas o énfasis en objetos o texto.</div>
+        </div>
+        <div class="check-item">
+          <div class="check-box"><svg viewBox="0 0 14 14"><polyline points="2,7 5.5,11 12,3"/></svg></div>
+          <div class="check-text"><strong>Al menos 2 tipos de transición</strong>Diferentes entre sí (no la misma repetida).</div>
+        </div>
+        <div class="check-item">
+          <div class="check-box"><svg viewBox="0 0 14 14"><polyline points="2,7 5.5,11 12,3"/></svg></div>
+          <div class="check-text"><strong>Máximo 2 familias tipográficas</strong>Coherencia visual: no mezcles tres o más fuentes distintas.</div>
+        </div>
+        <div class="check-item">
+          <div class="check-box"><svg viewBox="0 0 14 14"><polyline points="2,7 5.5,11 12,3"/></svg></div>
+          <div class="check-text"><strong>Diapositiva de conclusiones</strong>Resume lo más importante del contenido.</div>
+        </div>
+        <div class="check-item">
+          <div class="check-box"><svg viewBox="0 0 14 14"><polyline points="2,7 5.5,11 12,3"/></svg></div>
+          <div class="check-text"><strong>Diapositiva de fuentes</strong>De dónde obtuviste información e imágenes.</div>
+        </div>
+      </div>
+
+      <div class="topics-note">
+        <strong>📹 Elige al menos 3 de estos temas de vídeo para desarrollar:</strong>
+        <div class="pill-list">
+          <span class="pill">Formatos y codecs</span>
+          <span class="pill">Relación de aspecto y resolución</span>
+          <span class="pill">Importación de recursos</span>
+          <span class="pill">Efectos y filtros</span>
+          <span class="pill">Títulos y texto en vídeo</span>
+          <span class="pill">Audio en vídeo</span>
+          <span class="pill">Exportación a diferentes formatos</span>
+        </div>
+      </div>
+
+      <hr class="divider">
+
+      <!-- Rúbrica -->
+      <h2 class="section-title">
+        <span class="icon">📊</span> Rúbrica de evaluación
+      </h2>
+      <p class="section-sub">Cada criterio vale lo mismo. La nota final es la media de los seis.</p>
+
+      <div class="rubric-wrap">
+        <table class="rubric">
+          <thead>
+            <tr>
+              <th>Criterio</th>
+              <th>Insuficiente <small style="display:block;font-weight:400;text-transform:none;letter-spacing:0">0 – 4</small></th>
+              <th>Suficiente <small style="display:block;font-weight:400;text-transform:none;letter-spacing:0">5 – 6</small></th>
+              <th>Bien <small style="display:block;font-weight:400;text-transform:none;letter-spacing:0">7 – 8</small></th>
+              <th>Sobresaliente <small style="display:block;font-weight:400;text-transform:none;letter-spacing:0">9 – 10</small></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Contenido sobre edición de vídeo</td>
+              <td><span class="grade-tag grade-ins">0-4</span><br>Menos de 3 temas, información superficial o con errores.</td>
+              <td><span class="grade-tag grade-suf">5-6</span><br>3 temas tratados con información básica y correcta.</td>
+              <td><span class="grade-tag grade-bien">7-8</span><br>3–4 temas con buena profundidad y ejemplos claros.</td>
+              <td><span class="grade-tag grade-sob">9-10</span><br>4+ temas con profundidad, ejemplos reales y conexiones entre conceptos.</td>
+            </tr>
+            <tr>
+              <td>Diseño visual</td>
+              <td><span class="grade-tag grade-ins">0-4</span><br>Diseño incoherente, colores y fuentes mezcladas sin criterio.</td>
+              <td><span class="grade-tag grade-suf">5-6</span><br>Diseño básico pero coherente; color y fuentes aceptables.</td>
+              <td><span class="grade-tag grade-bien">7-8</span><br>Diseño atractivo con buena jerarquía visual y paleta definida.</td>
+              <td><span class="grade-tag grade-sob">9-10</span><br>Diseño profesional con identidad visual propia y dominio tipográfico.</td>
+            </tr>
+            <tr>
+              <td>Animaciones y transiciones</td>
+              <td><span class="grade-tag grade-ins">0-4</span><br>Sin animaciones, o tan excesivas que dificultan la lectura.</td>
+              <td><span class="grade-tag grade-suf">5-6</span><br>Cumple el mínimo: 3 animaciones y 2 transiciones distintas.</td>
+              <td><span class="grade-tag grade-bien">7-8</span><br>Animaciones variadas y apropiadas al contenido; transiciones fluidas.</td>
+              <td><span class="grade-tag grade-sob">9-10</span><br>Las animaciones refuerzan el mensaje; ritmo excelente, sin excesos.</td>
+            </tr>
+            <tr>
+              <td>Recursos multimedia</td>
+              <td><span class="grade-tag grade-ins">0-4</span><br>Sin imágenes o imágenes sin relación con el contenido.</td>
+              <td><span class="grade-tag grade-suf">5-6</span><br>Imágenes en la mayoría de diapositivas, relevantes aunque sin criterio estético.</td>
+              <td><span class="grade-tag grade-bien">7-8</span><br>Imágenes de calidad en todas las diapositivas, bien encuadradas.</td>
+              <td><span class="grade-tag grade-sob">9-10</span><br>Recursos de alta calidad (capturas, iconos, gráficos) que enriquecen el mensaje.</td>
+            </tr>
+            <tr>
+              <td>Organización y estructura</td>
+              <td><span class="grade-tag grade-ins">0-4</span><br>Sin índice, estructura confusa, sin conclusiones ni fuentes.</td>
+              <td><span class="grade-tag grade-suf">5-6</span><br>Índice presente, estructura básica, alguna conclusión o fuentes.</td>
+              <td><span class="grade-tag grade-bien">7-8</span><br>Estructura clara, desarrollo lógico, conclusiones y bibliografía.</td>
+              <td><span class="grade-tag grade-sob">9-10</span><br>Flujo narrativo impecable, conclusiones elaboradas y bibliografía completa.</td>
+            </tr>
+            <tr>
+              <td>Redacción y ortografía</td>
+              <td><span class="grade-tag grade-ins">0-4</span><br>Múltiples errores ortográficos y gramaticales; textos confusos.</td>
+              <td><span class="grade-tag grade-suf">5-6</span><br>Algunos errores menores; texto comprensible.</td>
+              <td><span class="grade-tag grade-bien">7-8</span><br>Redacción clara y correcta; muy pocos errores.</td>
+              <td><span class="grade-tag grade-sob">9-10</span><br>Redacción excelente, precisa y sin errores; vocabulario técnico adecuado.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <hr class="divider">
+
+      <!-- Entrega -->
+      <h2 class="section-title">
+        <span class="icon">📤</span> Entrega
+      </h2>
+      <div class="entrega-grid">
+        <div class="entrega-item">
+          <div class="entrega-label">Formato</div>
+          <div class="entrega-value"><code>.pptx</code> o <code>.ppsx</code></div>
+        </div>
+        <div class="entrega-item">
+          <div class="entrega-label">Dónde entregar</div>
+          <div class="entrega-value">Aula virtual · Tarea correspondiente</div>
+        </div>
+        <div class="entrega-item">
+          <div class="entrega-label">Fecha límite</div>
+          <div class="entrega-value">Indicada por el profesor en el aula virtual</div>
+        </div>
+        <div class="entrega-item">
+          <div class="entrega-label">Nombre del archivo</div>
+          <div class="entrega-value"><code>ApOf_T7_Apellido_Nombre.pptx</code></div>
+        </div>
+      </div>
+
+    </section><!-- /tab-panel trabajo -->
+
+
+    <!-- ════════════════════════════════════════════════
+         TAB 2 — CONSEJOS POWERPOINT
+    ════════════════════════════════════════════════ -->
+    <section class="tab-panel" id="panel-consejos" role="tabpanel">
+
+      <!-- Diseño antes de contenido -->
+      <h2 class="section-title">
+        <span class="icon" style="background:var(--terra-light);color:var(--terra)">🎨</span> Diseño antes de contenido
+      </h2>
+      <p class="section-sub">Antes de escribir una sola palabra en las diapositivas, toma estas decisiones de diseño.</p>
+
+      <div class="tip-group">
+        <div class="tip-card">
+          <div class="tip-icon">🖼️</div>
+          <div class="tip-card-body">
+            <div class="tip-card-title">Elige una plantilla o tema primero</div>
+            <div class="tip-card-desc">Ve a <em>Diseño → Temas</em> y selecciona uno que encaje con el tema de vídeo. Puedes personalizar los colores del tema sin romper la coherencia. No elijas el primero de la lista porque sí.</div>
+          </div>
+        </div>
+        <div class="tip-card">
+          <div class="tip-icon">🎨</div>
+          <div class="tip-card-body">
+            <div class="tip-card-title">Define una paleta de 3–4 colores</div>
+            <div class="tip-card-desc">Un color principal, uno de acento, uno neutro claro y uno neutro oscuro. En <em>Diseño → Variantes → Colores → Personalizar colores</em> puedes guardarlos y aplicarlos en todo el documento.</div>
+          </div>
+        </div>
+        <div class="tip-card">
+          <div class="tip-icon">🔤</div>
+          <div class="tip-card-body">
+            <div class="tip-card-title">Máximo 2 fuentes: una para títulos, otra para cuerpo</div>
+            <div class="tip-card-desc">Elige una fuente "de carácter" para los títulos (puede ser bold, condensada, moderna) y una fuente limpia y legible para el texto. Nunca mezcles tres o más familias en la misma presentación.</div>
+          </div>
+        </div>
+        <div class="tip-card">
+          <div class="tip-icon">📐</div>
+          <div class="tip-card-body">
+            <div class="tip-card-title">Mantén márgenes y alineación consistentes</div>
+            <div class="tip-card-desc">Usa <em>Ver → Guías</em> o activa la cuadrícula para que todos los elementos respeten los mismos márgenes. Una presentación "sucia" de alineación se nota aunque el contenido sea bueno.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Regla 10-20-30 -->
+      <h2 class="section-title">
+        <span class="icon" style="background:rgba(28,35,64,0.08);color:var(--navy)">📏</span> La regla 10-20-30
+      </h2>
+
+      <div class="rule-banner" aria-label="Regla 10-20-30 de Guy Kawasaki">
+        <div class="rule-numbers">
+          <div class="rule-num">
+            <div class="rule-num-value">10</div>
+            <div class="rule-num-label">Diapositivas</div>
+          </div>
+          <div class="rule-sep">·</div>
+          <div class="rule-num">
+            <div class="rule-num-value">20</div>
+            <div class="rule-num-label">Minutos</div>
+          </div>
+          <div class="rule-sep">·</div>
+          <div class="rule-num">
+            <div class="rule-num-value">30</div>
+            <div class="rule-num-label">Puntos mínimo</div>
+          </div>
+        </div>
+        <div class="rule-desc">
+          <strong>La regla de Guy Kawasaki</strong>
+          <p>10 diapositivas es suficiente para casi cualquier presentación real. 20 minutos es el tiempo máximo de atención real de una audiencia. 30 pt es el tamaño mínimo de fuente para que se lea bien en pantalla grande. Menos texto, más imagen, más impacto.</p>
+        </div>
+      </div>
+
+      <hr class="divider">
+
+      <!-- Atajos de teclado -->
+      <h2 class="section-title">
+        <span class="icon" style="background:#f0ece8;color:#5a4030">⌨️</span> Atajos de teclado
+      </h2>
+      <p class="section-sub">Aprende los más útiles y notarás la diferencia al trabajar.</p>
+
+      <div class="shortcuts-section">
+
+        <div class="shortcut-group-title">Navegación durante la presentación</div>
+        <div class="shortcut-grid">
+          <div class="shortcut-row">
+            <span class="shortcut-keys"><kbd>F5</kbd></span>
+            <span class="shortcut-desc">Iniciar desde el principio</span>
+          </div>
+          <div class="shortcut-row">
+            <span class="shortcut-keys"><kbd>Shift</kbd><span class="key-sep">+</span><kbd>F5</kbd></span>
+            <span class="shortcut-desc">Iniciar desde la diapositiva actual</span>
+          </div>
+          <div class="shortcut-row">
+            <span class="shortcut-keys"><kbd>Esc</kbd></span>
+            <span class="shortcut-desc">Salir de la presentación</span>
+          </div>
+          <div class="shortcut-row">
+            <span class="shortcut-keys"><kbd>→</kbd><span class="key-sep">/</span><kbd>Espacio</kbd></span>
+            <span class="shortcut-desc">Siguiente diapositiva</span>
+          </div>
+          <div class="shortcut-row">
+            <span class="shortcut-keys"><kbd>←</kbd></span>
+            <span class="shortcut-desc">Diapositiva anterior</span>
+          </div>
+          <div class="shortcut-row">
+            <span class="shortcut-keys"><kbd>N</kbd><span class="key-sep">+</span><kbd class="wide">Enter</kbd></span>
+            <span class="shortcut-desc">Ir a la diapositiva número N</span>
+          </div>
+        </div>
+
+        <div class="shortcut-group-title">Edición</div>
+        <div class="shortcut-grid">
+          <div class="shortcut-row">
+            <span class="shortcut-keys"><kbd>Ctrl</kbd><span class="key-sep">+</span><kbd>D</kbd></span>
+            <span class="shortcut-desc">Duplicar elemento o diapositiva</span>
+          </div>
+          <div class="shortcut-row">
+            <span class="shortcut-keys"><kbd>Ctrl</kbd><span class="key-sep">+</span><kbd>G</kbd></span>
+            <span class="shortcut-desc">Agrupar elementos seleccionados</span>
+          </div>
+          <div class="shortcut-row">
+            <span class="shortcut-keys"><kbd>Ctrl</kbd><span class="key-sep">+</span><kbd>Shift</kbd><span class="key-sep">+</span><kbd>G</kbd></span>
+            <span class="shortcut-desc">Desagrupar</span>
+          </div>
+          <div class="shortcut-row">
+            <span class="shortcut-keys"><kbd>Ctrl</kbd><span class="key-sep">+</span><kbd>M</kbd></span>
+            <span class="shortcut-desc">Nueva diapositiva</span>
+          </div>
+          <div class="shortcut-row">
+            <span class="shortcut-keys"><kbd>Ctrl</kbd><span class="key-sep">+</span><kbd>Z</kbd><span class="key-sep">/</span><kbd>Y</kbd></span>
+            <span class="shortcut-desc">Deshacer / Rehacer</span>
+          </div>
+          <div class="shortcut-row">
+            <span class="shortcut-keys"><kbd>Ctrl</kbd><span class="key-sep">+</span><kbd>[</kbd><span class="key-sep">/</span><kbd>]</kbd></span>
+            <span class="shortcut-desc">Reducir / Aumentar tamaño de fuente</span>
+          </div>
+        </div>
+
+        <div class="shortcut-group-title">Alineación y distribución</div>
+        <div class="shortcut-grid">
+          <div class="shortcut-row">
+            <span class="shortcut-keys"><kbd>Alt</kbd><span class="key-sep">+</span><kbd>H</kbd><span class="key-sep">,</span><kbd>G</kbd><span class="key-sep">,</span><kbd>A</kbd></span>
+            <span class="shortcut-desc">Abrir menú de alineación</span>
+          </div>
+          <div class="shortcut-row">
+            <span class="shortcut-keys"><kbd class="wide">Tab</kbd></span>
+            <span class="shortcut-desc">Siguiente objeto en la diapositiva</span>
+          </div>
+          <div class="shortcut-row">
+            <span class="shortcut-keys"><kbd>Shift</kbd><span class="key-sep">+</span><kbd class="wide">Tab</kbd></span>
+            <span class="shortcut-desc">Objeto anterior</span>
+          </div>
+          <div class="shortcut-row">
+            <span class="shortcut-keys"><kbd>Ctrl</kbd><span class="key-sep">+</span><kbd>A</kbd></span>
+            <span class="shortcut-desc">Seleccionar todos los objetos</span>
+          </div>
+        </div>
+
+        <div class="shortcut-group-title">Durante la presentación (modo presentador)</div>
+        <div class="shortcut-grid">
+          <div class="shortcut-row">
+            <span class="shortcut-keys"><kbd>B</kbd></span>
+            <span class="shortcut-desc">Pantalla negra (pausa)</span>
+          </div>
+          <div class="shortcut-row">
+            <span class="shortcut-keys"><kbd>W</kbd></span>
+            <span class="shortcut-desc">Pantalla blanca</span>
+          </div>
+          <div class="shortcut-row">
+            <span class="shortcut-keys"><kbd>Ctrl</kbd><span class="key-sep">+</span><kbd>P</kbd></span>
+            <span class="shortcut-desc">Activar puntero / lápiz</span>
+          </div>
+          <div class="shortcut-row">
+            <span class="shortcut-keys"><kbd>E</kbd></span>
+            <span class="shortcut-desc">Borrar anotaciones del lápiz</span>
+          </div>
+        </div>
+
+      </div><!-- /shortcuts-section -->
+
+      <hr class="divider">
+
+      <!-- Errores comunes -->
+      <h2 class="section-title">
+        <span class="icon" style="background:var(--warn-light);color:var(--warn)">⚠️</span> Errores comunes a evitar
+      </h2>
+      <p class="section-sub">Estos fallos bajan la nota aunque el contenido sea bueno.</p>
+
+      <div class="warning-grid">
+        <div class="warning-card">
+          <div class="warning-icon">📄</div>
+          <div class="warning-text"><strong>Demasiado texto</strong>Máximo 6 líneas por diapositiva, 6 palabras por línea. Si hay más, el público lee en lugar de escucharte.</div>
+        </div>
+        <div class="warning-card">
+          <div class="warning-icon">🔲</div>
+          <div class="warning-text"><strong>Poco contraste</strong>Texto claro sobre fondo claro = ilegible. Comprueba siempre el contraste entre texto y fondo.</div>
+        </div>
+        <div class="warning-card">
+          <div class="warning-icon">🌀</div>
+          <div class="warning-text"><strong>Animaciones en exceso</strong>Una entrada en espiral por cada bullet es agotador. Las animaciones deben servir al mensaje, no ser el protagonista.</div>
+        </div>
+        <div class="warning-card">
+          <div class="warning-icon">🔤</div>
+          <div class="warning-text"><strong>Demasiadas fuentes</strong>Mezclar Comic Sans, Arial, Impact y Times en la misma presentación es un error clásico. Máximo 2.</div>
+        </div>
+        <div class="warning-card">
+          <div class="warning-icon">🖼️</div>
+          <div class="warning-text"><strong>Imágenes pixeladas</strong>Escalar una imagen pequeña hasta llenar media diapositiva siempre queda mal. Busca imágenes en alta resolución.</div>
+        </div>
+        <div class="warning-card">
+          <div class="warning-icon">🔤</div>
+          <div class="warning-text"><strong>Faltas de ortografía</strong>Usa el corrector (<em>Revisar → Ortografía</em>) siempre antes de entregar. Una falta resta credibilidad inmediatamente.</div>
+        </div>
+      </div>
+
+      <hr class="divider">
+
+      <!-- Tips de productividad -->
+      <h2 class="section-title">
+        <span class="icon" style="background:var(--sage-light);color:var(--sage)">⚡</span> Tips de productividad
+      </h2>
+      <p class="section-sub">Funciones menos conocidas que marcan la diferencia.</p>
+
+      <div class="prod-grid">
+        <div class="prod-card">
+          <div class="prod-num">1</div>
+          <div class="prod-text"><strong>Panel de Selección</strong><em>Inicio → Organizar → Panel de selección:</em> gestiona las capas de objetos en una diapositiva, como en Photoshop. Imprescindible cuando hay muchos elementos superpuestos.</div>
+        </div>
+        <div class="prod-card">
+          <div class="prod-num">2</div>
+          <div class="prod-text"><strong>Guardar como plantilla (.potx)</strong>Si inviertes tiempo en un buen diseño, guárdalo como plantilla para reutilizarlo. <em>Archivo → Guardar como → Plantilla de PowerPoint.</em></div>
+        </div>
+        <div class="prod-card">
+          <div class="prod-num">3</div>
+          <div class="prod-text"><strong>Vista "Clasificador de diapositivas"</strong><em>Ver → Clasificador de diapositivas:</em> verás todas las diapositivas en miniatura y podrás reordenarlas con arrastrar y soltar.</div>
+        </div>
+        <div class="prod-card">
+          <div class="prod-num">4</div>
+          <div class="prod-text"><strong>Quitar fondo de imagen</strong><em>Formato de imagen → Quitar fondo:</em> elimina el fondo de una foto sin necesidad de Photoshop. Muy útil para recortar logos o personas.</div>
+        </div>
+        <div class="prod-card">
+          <div class="prod-num">5</div>
+          <div class="prod-text"><strong>Zoom de diapositiva</strong><em>Insertar → Zoom → Zoom de diapositiva:</em> crea una miniatura interactiva que lleva al hacer clic a otra diapositiva. Perfecto para navegación no lineal.</div>
+        </div>
+        <div class="prod-card">
+          <div class="prod-num">6</div>
+          <div class="prod-text"><strong>Patrón de diapositivas</strong><em>Ver → Patrón de diapositivas:</em> edita el diseño base de toda la presentación de una vez. Cambia el logo, el pie de página o los colores en un solo sitio.</div>
+        </div>
+      </div>
+
+    </section><!-- /tab-panel consejos -->
+
+  </main>
+
+  <script>
+    const tabs = document.querySelectorAll('.tab-btn');
+    const panels = document.querySelectorAll('.tab-panel');
+
+    tabs.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const target = btn.dataset.tab;
+        tabs.forEach(t => { t.classList.remove('active'); t.setAttribute('aria-selected', 'false'); });
+        panels.forEach(p => p.classList.remove('active'));
+        btn.classList.add('active');
+        btn.setAttribute('aria-selected', 'true');
+        document.getElementById('panel-' + target).classList.add('active');
+      });
+    });
+  </script>
+</body>
+</html>
